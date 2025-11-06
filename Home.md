@@ -23,7 +23,7 @@ The full stack (Flask + MongoDB + Redis) runs inside the Kubernetes cluster. The
 Start the cluster:
 
 `minikube start`
-
+`minikube tunnel`
 
 Enable the ingress controller:
 
@@ -62,11 +62,12 @@ The CI/CD process is defined in `.github/workflows/ci-cd.yml` and automates test
 3. Run unit tests: Executes the test suite using Pytest.
 4. Build Docker image: Tags image with the commit SHA.
 5. Push to Docker Hub: Publishes image under edwin765/hello-k8s.
-6. Auto-deploy: The cluster continuously runs watch_docker_update.py to detect new images and update the deployment automatically.
+
 
 ## Auto-Update Script (`watch_docker_update.py`)
 
-This script runs in the terminal to automatically detect and deploy new images from Docker Hub.
+This script runs locally to automatically detect and deploy new images from Docker Hub.
+run `python watch_docker_update.py` in a terminal
 
 # 3. Database Setup
 ## MongoDB (Replica Set)
@@ -106,19 +107,22 @@ To scale MongoDB or Redis, simply edit the replicas field in their respective YA
 # 5. Onboarding Guide for New Developers
 ## Setup Steps
 
-Clone the repository
+### Clone the repository
 
 `git clone https://github.com/<your-username>/Distributed-system-project.git`
 `cd Distributed-system-project`
 
-
-Run the app locally
+### Run the app locally (optional for quick testing)
+If you just want to verify the code works before building Docker images:
 
 `pip install -r requirements.txt`
 `python app.py`
 
+### Run the app in Docker (recommended)
+`docker build -t hello-k8s .`
+`docker run -p 5000:5000 hello-k8s`
 
-Deploy to Kubernetes
+### Deploy to Kubernetes
 
 `minikube start`
 `minikube tunnel`
@@ -133,19 +137,19 @@ Wait until all pods are ready:
 
 `kubectl get pods`
 
-Seed the database
+### Seed the database
 
 Run the seed script inside the running Flask pod:
 
 `kubectl exec -it $(kubectl get pod -l app=hello-k8s -o jsonpath='{.items[0].metadata.name}') -- python seed_db.py`
 
 
-Access the site
+### Access the site
 
 `http://hello.local`
 
 
-Push changes for CI/CD
+### Push changes for CI/CD
 When pushing to the main branch:
 
 Tests will run automatically.
